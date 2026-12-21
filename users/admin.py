@@ -1,8 +1,9 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
 
 # Register your models here.
 from users.models import CustomUser
-from django.contrib.auth.admin import UserAdmin
+
 
 @admin.register(CustomUser)
 class CustomUserAdmin(UserAdmin):
@@ -11,6 +12,15 @@ class CustomUserAdmin(UserAdmin):
     fieldsets = (
         ("General", {"fields": ("email", "password")}),
         ("Personal info", {"fields": ("is_active", "married", "is_staff")}),
+    )
+    add_fieldsets = (
+        (
+            None,
+            {
+                "classes": ("wide",),
+                "fields": ("email", "usable_password", "password1", "password2", "is_active"),
+            },
+        ),
     )
     readonly_fields = ["married"]
     search_fields = ["email"]

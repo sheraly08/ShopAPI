@@ -15,4 +15,12 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
+        phone_number = extra_fields.get("phone_number")
+        if not phone_number:
+            raise ValueError("Ошибка")
+
+        if not phone_number.startswith("+996") or len(phone_number) != 13 or not phone_number[4:].isdigit():
+            raise ValueError("Неверный формат")
+
+
         return self.create_user(email, password, **extra_fields)

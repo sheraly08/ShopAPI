@@ -1,28 +1,43 @@
+from decimal import Decimal
+
 from rest_framework import serializers
-from .models import Category, Product, Review
 from rest_framework.exceptions import ValidationError
 
+from .models import Category, Product, Review
+
+
 class CategorySerializer(serializers.ModelSerializer):
-    products_count = serializers.SerializerMethodField()
+    products_count = serializers.IntegerField(read_only=True, default=0)
+
 
     class Meta:
         model = Category
-        fields = ['id', 'name', 'products_count']
+        fields = ["id", "name", "products_count"]
+        extra_kwargs = {
+            "name": {"min_length": 2}
+        }
 
-    def get_products_count(self, category):
-            return Product.objects.filter(category=category).count()
+
+
 
 
 class ReviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
-        fields = '__all__'
+        fields = "__all__"
 
 
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
-        fields = '__all__'
+        fields = "__all__"
+        extra_kwargs = {
+            "price": {"min_value": Decimal("0.01")},
+            "title": {"min_length": 2},
+        }
+
+
+
 
 
 class ProductWithReviewsSerializer(serializers.ModelSerializer):
@@ -31,7 +46,15 @@ class ProductWithReviewsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ['id', 'title', 'description', 'price', 'category', 'reviews', 'rating']
+        fields = [
+            "id",
+            "title",
+            "description",
+            "price",
+            "category",
+            "reviews",
+            "rating",
+        ]
         depth = 1
 
     def get_rating(self, obj):
@@ -41,21 +64,10 @@ class ProductWithReviewsSerializer(serializers.ModelSerializer):
         return None
 
 
-class CategoryValidateSerializer(serializers.Serializer):
-    name = serializers.CharField(required=True, min_length=2, max_length=100)
 
 
-class ProductValidateSerializer(serializers.Serializer):
-    title = serializers.CharField(required=True, min_length=2, max_length=255)
-    description = serializers.CharField(required=False, allow_blank=True)
-    price = serializers.FloatField(min_value=0.01)
-    category = serializers.IntegerField(min_value=1)
 
-    def validate_category(self, category_id):
-        try:
-            return Category.objects.get(id=category_id)
-        except Category.DoesNotExist:
-            raise ValidationError('Category does not exist')
+
 
 
 class ReviewValidateSerializer(serializers.Serializer):
@@ -67,4 +79,4 @@ class ReviewValidateSerializer(serializers.Serializer):
         try:
             return Product.objects.get(id=product_id)
         except Product.DoesNotExist:
-            raise ValidationError('Product does not exist')
+            raise ValidationError("Product does not exist")

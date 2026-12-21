@@ -1,10 +1,9 @@
-from django.db import models
 from django.contrib.auth.models import (
-    User,
-    AbstractUser,
     AbstractBaseUser,
     PermissionsMixin,
 )
+from django.db import models
+
 from users.managers import CustomUserManager
 
 
@@ -12,19 +11,22 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True)
     married = models.BooleanField(default=True)
     is_active = models.BooleanField(default=False)
-    is_staff = models.BooleanField(default=True)
+    is_staff = models.BooleanField(default=False)
+    phone_number = models.CharField(max_length=13, blank=True)
 
     objects = CustomUserManager()
 
-    REQUIRED_FIELDS = ["married"]
-    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ["married", "phone_number"]
+    USERNAME_FIELD = "email"
 
     def __str__(self) -> str:
         return self.email or ""
 
 
 class ConfirmationCode(models.Model):
-    user = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name='confirmation_code')
+    user = models.OneToOneField(
+        CustomUser, on_delete=models.CASCADE, related_name="confirmation_code"
+    )
     code = models.CharField(max_length=6)
     created_at = models.DateTimeField(auto_now_add=True)
 
