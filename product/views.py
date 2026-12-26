@@ -9,6 +9,8 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 from django.db.models import Count
 
+from common.permissions import IsModerator
+
 from .models import Category, Product, Review
 from .serializers import (
     CategorySerializer,
@@ -68,6 +70,7 @@ class ProductListCreateAPIView(ListCreateAPIView):
     queryset = Product.objects.select_related("category").all().order_by("id")
     serializer_class = ProductSerializer
     pagination_class = CustomPagination
+    permission_classes = [IsModerator]
 
 
 
@@ -75,6 +78,7 @@ class ProductDetailAPIView(RetrieveUpdateDestroyAPIView):
     queryset = Product.objects.select_related("category").all()
     serializer_class = ProductSerializer
     lookup_field = "id"
+    permission_classes = [IsModerator]
 
 
 
