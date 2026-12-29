@@ -11,7 +11,7 @@ class CustomUserAdmin(UserAdmin):
     ordering = ("email",)
     fieldsets = (
         ("General", {"fields": ("email", "password")}),
-        ("Personal info", {"fields": ("is_active", "married", "is_staff")}),
+        ("Personal info", {"fields": ("is_active", "married", "is_staff", "birthdate")}),
     )
     add_fieldsets = (
         (

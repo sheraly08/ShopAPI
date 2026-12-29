@@ -13,6 +13,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
     phone_number = models.CharField(max_length=13, blank=True)
+    birthdate = models.DateField(null=True, blank=True)
 
     objects = CustomUserManager()
 

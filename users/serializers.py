@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import ConfirmationCode, CustomUser
 
@@ -17,6 +18,8 @@ class AuthValidateSerializer(UserBaseSerializer):
 
 
 class RegisterValidateSerializer(UserBaseSerializer):
+    birthdate = serializers.DateField(required=False)
+
     def validate_email(self, email):
         try:
             CustomUser.objects.get(email=email)
@@ -58,3 +61,11 @@ class ConfirmationSerializer(serializers.Serializer):
 class ConfirmSerializer(serializers.Serializer):
     message = serializers.CharField()
     key = serializers.CharField()
+
+
+class CustomTokenSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+        token["birthdate"] = str(user.birthdate) if user.birthdate else None
+        return token
